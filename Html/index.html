@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Professional Image Editor</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href=
+"https://fonts.googleapis.com/icon?family=Material+Icons">
+
+   
+  
+    <!-- Import custom stylesheet -->
+    <link rel="stylesheet" href="../Css/editor.css">
+
+   
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-wrapper container">
+            <span class="nav-header">
+              <i class="material-icons">photo_filter</i>
+              Professional Image Editor
+            </span>
+            <div class="nav-buttons">
+                <div class="history-controls">
+                    <button class="btn-icon" id="undoBtn" onclick="undo()" title="Undo">
+                        <i class="material-icons">undo</i>
+                    </button>
+                    <button class="btn-icon" id="redoBtn" onclick="redo()" title="Redo">
+                        <i class="material-icons">redo</i>
+                    </button>
+                </div>
+                <div class="image-save">
+                    <button class="btn btn-save" onclick="saveImage()">
+                        <i class="material-icons">save</i> Save
+                    </button>
+                    <button class="btn btn-reset" onclick="resetImage()">
+                        <i class="material-icons">refresh</i> Reset
+                    </button>
+                    <button class="btn btn-clear" onclick="clearSavedImage()">
+                        <i class="material-icons">delete</i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hidden image that will be used for holding the source image -->
+    <img id="sourceImage" crossorigin="anonymous">
+
+    <div class="main-layout">
+        <!-- Left Sidebar: Controls -->
+        <div class="sidebar-left">
+
+            <!-- File Controls -->
+            <div class="file-controls">
+                <h6><i class="material-icons">folder_open</i> Upload Image</h6>
+                <a id="link"></a>
+                <div class="file-field">
+                    <label class="btn btn-upload">
+                        <i class="material-icons">cloud_upload</i>
+                        <span>Choose File</span>
+                        <input type="file" id="fileInput" accept="image/*" onchange="uploadImage(event)">
+                    </label>
+                    <div class="file-info" id="fileInfo">No file selected</div>
+                </div>
+            </div>
+
+        <!-- All the image controls that will be
+        used for modifying the image -->
+        <div class="image-controls">
+            <h6>Image Controls</h6>
+            <div class="row">
+                <div class="col s6">
+                    <span class="range-field">
+                        <label for="brightnessSlider">
+                          <i class="material-icons">brightness_6</i> Brightness
+                          <span class="slider-value" id="brightnessSliderValue">100%</span>
+                        </label>
+                        <input id="brightnessSlider"
+                               type="range" value="100"
+                               min="0" max="300" 
+                               oninput="applyFilter()">
+                    </span>
+                </div>
+                <div class="col s6">
+                    <span class="range-field">
+                        <label for="contrastSlider">
+                          <i class="material-icons">contrast</i> Contrast
+                          <span class="slider-value" id="contrastSliderValue">100%</span>
+                        </label>
+                        <input id="contrastSlider"
+                               type="range" value="100"
+                               min="0" max="200" 
+                               oninput="applyFilter()">
+                    </span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col s6">
+                    <span class="range-field">
+                        <label for="grayscaleSlider">
+                          <i class="material-icons">filter_b_and_w</i> Grayscale
+                          <span class="slider-value" id="grayscaleSliderValue">0%</span>
+                        </label>
+                        <input id="grayscaleSlider" 
+                               type="range" value="0"
+                               min="0" max="100" 
+                               oninput="applyFilter()">
+                    </span>
+                </div>
+                <div class="col s6">
+                    <span class="range-field">
+                        <label for="saturationSlider">
+                          <i class="material-icons">palette</i> Saturation
+                          <span class="slider-value" id="saturationSliderValue">100%</span>
+                        </label>
+                        <input id="saturationSlider"
+                               type="range" value="100"
+                               min="0" max="300"
+                               oninput="applyFilter()">
+                    </span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col s6">
+                    <span class="range-field">
+                        <label for="sepiaSlider">
+                          <i class="material-icons">photo</i> Sepia
+                          <span class="slider-value" id="sepiaSliderValue">0%</span>
+                        </label>
+                        <input id="sepiaSlider" 
+                               type="range" value="0" 
+                               min="0" max="200" 
+                               oninput="applyFilter()">
+                    </span>
+                </div>
+                <div class="col s6">
+                    <span class="range-field">
+                        <label for="hueRotateSlider">
+                          <i class="material-icons">color_lens</i> Hue
+                          <span class="slider-value" id="hueRotateSliderValue">0°</span>
+                        </label>
+                        <input id="hueRotateSlider"
+                               type="range" value="0"
+                               min="0" max="360"
+                               oninput="applyFilter()">
+                    </span>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col s6">
+                    <span class="range-field">
+                        <label for="blurSlider">
+                          <i class="material-icons">blur_on</i> Blur
+                          <span class="slider-value" id="blurSliderValue">0px</span>
+                        </label>
+                        <input id="blurSlider" 
+                               type="range" value="0" 
+                               min="0" max="20" 
+                               oninput="applyFilter()">
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+            <!-- Transform Controls -->
+            <div class="transform-controls">
+                <h6><i class="material-icons">transform</i> Transform</h6>
+                <div class="transform-buttons">
+                    <button class="btn btn-transform" onclick="rotateLeft()" title="Rotate Left">
+                        <i class="material-icons">rotate_left</i>
+                    </button>
+                    <button class="btn btn-transform" onclick="rotateRight()" title="Rotate Right">
+                        <i class="material-icons">rotate_right</i>
+                    </button>
+                    <button class="btn btn-transform" onclick="flipHorizontalFunc()" title="Flip Horizontal">
+                        <i class="material-icons">flip</i>
+                    </button>
+                    <button class="btn btn-transform" onclick="flipVerticalFunc()" title="Flip Vertical">
+                        <i class="material-icons" style="transform: rotate(90deg)">flip</i>
+                    </button>
+                    <button class="btn btn-transform" onclick="zoomIn()" title="Zoom In">
+                        <i class="material-icons">zoom_in</i>
+                    </button>
+                    <button class="btn btn-transform" onclick="zoomOut()" title="Zoom Out">
+                        <i class="material-icons">zoom_out</i>
+                    </button>
+                    <button class="btn btn-transform" onclick="resetZoom()" title="Reset Zoom">
+                        <i class="material-icons">fit_screen</i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preset Filters -->
+        <div class="preset-filters">
+            <h6><i class="material-icons">auto_fix_high</i> Preset Filters</h6>
+            <div class="filter-buttons">
+                <button class="btn btn-filter" onclick="brightenFilter()">
+                    <i class="material-icons">wb_sunny</i> Brighten
+                </button>
+                <button class="btn btn-filter" onclick="bwFilter()">
+                    <i class="material-icons">filter_b_and_w</i> B&W
+                </button>
+                <button class="btn btn-filter" onclick="funkyFilter()">
+                    <i class="material-icons">color_lens</i> Funky
+                </button>
+                <button class="btn btn-filter" onclick="vintageFilter()">
+                    <i class="material-icons">photo_camera</i> Vintage
+                </button>
+                <button class="btn btn-filter" onclick="coolFilter()">
+                    <i class="material-icons">ac_unit</i> Cool
+                </button>
+                <button class="btn btn-filter" onclick="warmFilter()">
+                    <i class="material-icons">whatshot</i> Warm
+                </button>
+            </div>
+        </div>
+
+        </div>
+
+        <!-- Center: Image Preview -->
+        <div class="center-preview">
+            <div class="help-text">
+                <i class="material-icons upload-icon">cloud_upload</i>
+                <h2>Upload an Image to Start Editing</h2>
+                <p>Click "Choose File" to get started</p>
+            </div>
+            <div class="image-preview">
+                <canvas id="canvas" height="0"></canvas>
+            </div>
+        </div>
+
+        <!-- Right Sidebar: Additional Info -->
+        <div class="sidebar-right">
+            <div class="info-panel">
+                <h6><i class="material-icons">info</i> Quick Tips</h6>
+                <ul class="tips-list">
+                    <li><i class="material-icons">check_circle</i> Use sliders for precise control</li>
+                    <li><i class="material-icons">check_circle</i> Try preset filters for quick edits</li>
+                    <li><i class="material-icons">check_circle</i> Use Undo/Redo to experiment</li>
+                    <li><i class="material-icons">check_circle</i> Zoom to see details better</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+  
+    <!-- Load the script for the editor -->
+    <script src="../Javascript/editor.js"></script>
+</body>
+
+</html>
